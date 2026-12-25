@@ -22,7 +22,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-APP_NAME = "BizPredict AI"
+APP_NAME = "BizPredict"
 BUSINESS_TYPES = [
     "Retail Shop", "Restaurant", "Grocery Store",
     "E-commerce", "Manufacturing", "Other"

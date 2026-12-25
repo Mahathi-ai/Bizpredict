@@ -1,4 +1,4 @@
-# BizPredict AI - Small Business Revenue Forecasting
+# BizPredict - Small Business Revenue Forecasting
 
 A Streamlit application for small businesses. It supports CSV/Excel uploads, monthly revenue analysis, ARIMA forecasts, optional expense/profit analysis, automatic data-based insights, a rule-based business Q&A assistant, and PDF/Excel reports.
 
