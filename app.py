@@ -16,7 +16,7 @@ from statsmodels.tsa.arima.model import ARIMA
 
 # ----------------------------- Page setup ------------------------------------
 st.set_page_config(
-    page_title="BizPredict AI | Revenue Forecasting",
+    page_title="BizPredict | Revenue Forecasting",
     page_icon="📊",
     layout="wide",
     initial_sidebar_state="collapsed",
@@ -291,7 +291,7 @@ def ai_business_answer(question, language="English", monthly=None, forecast=None
                 if forecast is not None and len(forecast):
                     context += f"\nFirst forecast value: {money(forecast.iloc[0]['Forecast'])}."
             prompt = (
-                "You are Bizzy, a careful and practical assistant inside BizPredict AI, "
+                "You are Bizzy, a careful and practical assistant inside BizPredict, "
                 "a small-business revenue analysis and forecasting website. Answer questions "
                 "about small-business operations, budgeting, pricing, inventory, marketing, "
                 "cash flow, revenue analysis, forecasting, and how to use this website. "
@@ -327,7 +327,7 @@ def render_contact_page(prefill_name="", prefill_email=""):
     a,b=st.columns([1.05,2.8],gap="large")
     with a:
         st.markdown("### How can we help?")
-        st.write("Choose the kind of assistance you need and we’ll guide you to the right part of BizPredict AI.")
+        st.write("Choose the kind of assistance you need and we’ll guide you to the right part of BizPredict.")
     with b:
         x,y=st.columns(2,gap="medium")
         with x:
@@ -363,7 +363,7 @@ def render_contact_page(prefill_name="", prefill_email=""):
 
 VOICE_TEXT = {
     "English": {
-        "welcome": "Hello! I am Bizzy. I can help you use BizPredict AI. You can ask me about choosing your business type, uploading data, opening your dashboard or generating a forecast.",
+        "welcome": "Hello! I am Bizzy. I can help you use BizPredict. You can ask me about choosing your business type, uploading data, opening your dashboard or generating a forecast.",
         "upload": "To upload your data, open Upload Data, choose your CSV or Excel file, then select the date and revenue columns. You need at least twelve months of data.",
         "forecast": "Open Forecast after uploading your data. Choose three, six or twelve months and select Generate revenue forecast.",
         "dashboard": "Your dashboard shows your revenue summary, monthly sales trend, recent records and forecast status.",
@@ -371,7 +371,7 @@ VOICE_TEXT = {
         "fallback": "I can help with login, business setup, uploading sales data, dashboard information and revenue forecasts. Please ask one of these questions."
     },
     "తెలుగు": {
-        "welcome": "నమస్కారం! నేను బిజ్జీ. బిజ్ ప్రిడిక్ట్ ఏఐ వెబ్‌సైట్ ఉపయోగించడంలో మీకు సహాయం చేస్తాను. వ్యాపార రకం ఎంచుకోవడం, డేటా అప్‌లోడ్ చేయడం, డ్యాష్‌బోర్డ్ చూడడం లేదా అంచనా రూపొందించడం గురించి అడగండి.",
+        "welcome": "నమస్కారం! నేను బిజ్జీ. బిజ్ ప్రిడిక్ట్ వెబ్‌సైట్ ఉపయోగించడంలో మీకు సహాయం చేస్తాను. వ్యాపార రకం ఎంచుకోవడం, డేటా అప్‌లోడ్ చేయడం, డ్యాష్‌బోర్డ్ చూడడం లేదా అంచనా రూపొందించడం గురించి అడగండి.",
         "upload": "డేటా అప్‌లోడ్ చేయడానికి అప్‌లోడ్ డేటా పేజీని తెరిచి, సి ఎస్ వి లేదా ఎక్సెల్ ఫైల్ ఎంచుకోండి. తేదీ మరియు ఆదాయం కాలమ్‌లను ఎంచుకోండి. కనీసం పన్నెండు నెలల డేటా అవసరం.",
         "forecast": "డేటా అప్‌లోడ్ చేసిన తర్వాత ఫోర్‌కాస్ట్ పేజీకి వెళ్లండి. మూడు, ఆరు లేదా పన్నెండు నెలలు ఎంచుకుని ఫోర్‌కాస్ట్ రూపొందించండి.",
         "dashboard": "డ్యాష్‌బోర్డ్‌లో మొత్తం ఆదాయం, నెలవారీ అమ్మకాల గ్రాఫ్, తాజా రికార్డులు మరియు అంచనా స్థితి కనిపిస్తాయి.",
@@ -379,7 +379,7 @@ VOICE_TEXT = {
         "fallback": "లాగిన్, వ్యాపార రకం, డేటా అప్‌లోడ్, డ్యాష్‌బోర్డ్ మరియు ఆదాయ అంచనాలో నేను సహాయం చేయగలను. దయచేసి వీటిలో ఒక విషయం అడగండి."
     },
     "हिन्दी": {
-        "welcome": "नमस्ते! मैं बिज़्ज़ी हूँ। मैं आपको BizPredict AI वेबसाइट इस्तेमाल करने में मदद करूँगा। व्यवसाय का प्रकार चुनने, डेटा अपलोड करने, डैशबोर्ड देखने या पूर्वानुमान बनाने के बारे में पूछें।",
+        "welcome": "नमस्ते! मैं बिज़्ज़ी हूँ। मैं आपको BizPredict वेबसाइट इस्तेमाल करने में मदद करूँगा। व्यवसाय का प्रकार चुनने, डेटा अपलोड करने, डैशबोर्ड देखने या पूर्वानुमान बनाने के बारे में पूछें।",
         "upload": "डेटा अपलोड करने के लिए Upload Data पेज खोलें और CSV या Excel फ़ाइल चुनें। फिर तारीख और आय वाले कॉलम चुनें। कम से कम बारह महीनों का डेटा ज़रूरी है।",
         "forecast": "डेटा अपलोड करने के बाद Forecast पेज खोलें। तीन, छह या बारह महीने चुनें और Generate Revenue Forecast दबाएँ।",
         "dashboard": "डैशबोर्ड में कुल आय, महीने के हिसाब से बिक्री का चार्ट, हाल के रिकॉर्ड और पूर्वानुमान की स्थिति दिखती है।",
@@ -387,7 +387,7 @@ VOICE_TEXT = {
         "fallback": "मैं लॉगिन, व्यवसाय सेटअप, डेटा अपलोड, डैशबोर्ड और आय के पूर्वानुमान में मदद कर सकता हूँ। कृपया इनमें से कुछ पूछें।"
     },
     "தமிழ்": {
-        "welcome": "வணக்கம்! நான் பிஸ்ஸி. BizPredict AI இணையதளத்தைப் பயன்படுத்த உங்களுக்கு உதவுவேன். வணிக வகையைத் தேர்வு செய்வது, தரவைப் பதிவேற்றுவது, டாஷ்போர்டைப் பார்ப்பது அல்லது கணிப்பை உருவாக்குவது பற்றி கேளுங்கள்.",
+        "welcome": "வணக்கம்! நான் பிஸ்ஸி. BizPredict இணையதளத்தைப் பயன்படுத்த உங்களுக்கு உதவுவேன். வணிக வகையைத் தேர்வு செய்வது, தரவைப் பதிவேற்றுவது, டாஷ்போர்டைப் பார்ப்பது அல்லது கணிப்பை உருவாக்குவது பற்றி கேளுங்கள்.",
         "upload": "தரவைப் பதிவேற்ற Upload Data பக்கத்தைத் திறந்து CSV அல்லது Excel கோப்பைத் தேர்ந்தெடுக்கவும். தேதி மற்றும் வருவாய் நெடுவரிசைகளைத் தேர்ந்தெடுக்கவும். குறைந்தது பன்னிரண்டு மாதத் தரவு தேவை.",
         "forecast": "தரவைப் பதிவேற்றிய பிறகு Forecast பக்கத்தைத் திறக்கவும். மூன்று, ஆறு அல்லது பன்னிரண்டு மாதங்களைத் தேர்ந்தெடுத்து கணிப்பை உருவாக்கவும்.",
         "dashboard": "டாஷ்போர்டில் மொத்த வருவாய், மாதாந்திர விற்பனை வரைபடம், சமீபத்திய பதிவுகள் மற்றும் கணிப்பு நிலை காட்டப்படும்.",
@@ -662,7 +662,7 @@ def top_nav():
 
     cols = st.columns(weights, vertical_alignment="center")
     with cols[0]:
-        st.markdown('<div class="brand">BizPredict<span> AI</span></div>', unsafe_allow_html=True)
+        st.markdown('<div class="brand">BizPredict</div>', unsafe_allow_html=True)
         st.markdown('<div class="nav-caption">Small Business Intelligence</div>', unsafe_allow_html=True)
 
     for i, option in enumerate(options, start=1):
@@ -693,7 +693,7 @@ render_page_assistants()
 if not st.session_state.user:
     page = st.session_state.page
     if page in ("Home", "Login", "Sign Up"):
-        st.markdown('<div class="login-wrap"><div class="login-heading"><div class="eyebrow">WELCOME TO BIZPREDICT AI</div><h1>Plan your business with clarity.</h1><p>Sign in or create an account to continue.</p></div></div>', unsafe_allow_html=True)
+        st.markdown('<div class="login-wrap"><div class="login-heading"><div class="eyebrow">WELCOME TO BIZPREDICT</div><h1>Plan your business with clarity.</h1><p>Sign in or create an account to continue.</p></div></div>', unsafe_allow_html=True)
         mode = st.session_state.auth_mode
         _, center, _ = st.columns([1, 1.5, 1])
         with center:
@@ -735,7 +735,7 @@ if not st.session_state.user:
                         st.error("Incorrect email or password.")
         st.markdown('<div class="footer">Your password is stored as a salted PBKDF2 hash.</div>', unsafe_allow_html=True)
 
-    st.markdown('<div class="footer">© 2026 BizPredict AI · Small Business Revenue Forecasting</div>', unsafe_allow_html=True)
+    st.markdown('<div class="footer">© 2026 BizPredict · Small Business Revenue Forecasting</div>', unsafe_allow_html=True)
     st.stop()
 
 # ----------------------------- Authenticated pages ---------------------------
@@ -977,8 +977,8 @@ elif page == "Dashboard":
             st.rerun()
 
 elif page == "About Us":
-    st.subheader("About BizPredict AI")
-    st.write("BizPredict AI helps small businesses analyze historical monthly revenue and estimate future performance using an ARIMA time-series model.")
+    st.subheader("About BizPredict")
+    st.write("BizPredict helps small businesses analyze historical monthly revenue and estimate future performance using an ARIMA time-series model.")
     st.markdown("- Revenue trend analysis\n- Forecasts for 3, 6 or 12 months\n- Optional expenses and profit analysis\n- Data-based insights\n- Excel report export")
 
 elif page == "Contact Us":
@@ -988,8 +988,8 @@ elif page == "Contact Us":
 st.divider()
 left, right = st.columns([5, 1])
 with left:
-    st.caption(f"Signed in as {user['email']} · BizPredict AI")
+    st.caption(f"Signed in as {user['email']} · BizPredict")
 with right:
     if st.button("Log out", use_container_width=True):
         logout()
-st.markdown('<div class="footer">BizPredict AI · Forecasts are estimates based on historical data, not guaranteed results.</div>', unsafe_allow_html=True)
+st.markdown('<div class="footer">BizPredict · Forecasts are estimates based on historical data, not guaranteed results.</div>', unsafe_allow_html=True)
