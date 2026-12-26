@@ -35,7 +35,12 @@ Without extra settings, the app uses a local SQLite database, and Google sign-in
 |---|---|
 | `DATABASE_URL` | PostgreSQL connection string |
 | `MAIL_URL` | Apps Script web app URL for reset emails |
-| `MAIL_TOKEN` | Shared secret for that script |
+| `MAIL_TOKEN` | Shared secret for tha<img width="1801" height="1012" alt="login png" src="https://github.com/user-attachments/assets/e307397a-8653-4f0b-9002-d1b66356e04b" />
+<img width="1801" height="1012" alt="login png" src="https://github.com/user-attachments/assets/f0a95c21-a5e4-4ccc-bd44-7a4bb3e36a8b" />
+<img width="1801" height="1012" alt="Screenshot 2026-12-26 154025" src="https://github.com/user-attachments/assets/6aa4d255-368b-4414-a880-0fbb1d4b04e3" />
+<img width="1801" height="1012" alt="Screenshot 2026-12-26 154025" src="https://github.com/user-attachments/assets/77372b79-fea7-46b2-a5e4-6c6a9ea784b0" />
+<img width="1801" height="1012" alt="Screenshot 2026-12-26 154025" src="https://github.com/user-attachments/assets/ec62d829-31fb-48ee-9ced-3ed32f63f1fa" />
+t script |
 | `.streamlit/secrets.toml` | Google sign-in settings (`[auth]`) |
 
 Never commit real keys, secrets or database files.
