@@ -991,6 +991,18 @@ elif page == "Forecast":
         else:
             st.success(f"Forecast generated using ARIMA{st.session_state.model_order}.")
             st.metric("Average forecast", money(forecast["Forecast"].mean()))
+            try:
+                test = revenue.iloc[-3:]
+                predicted = fit_forecast(revenue.iloc[:-3], 3)[0]["Forecast"].to_numpy()
+                nonzero = test.to_numpy() != 0
+                mape = np.mean(np.abs((test.to_numpy()[nonzero] - predicted[nonzero]) / test.to_numpy()[nonzero])) * 100
+                if np.isfinite(mape):
+                    st.metric("Forecast error (MAPE)", f"{mape:.1f}%")
+                    st.caption("Tested by predicting your last 3 months from the earlier data. Lower is better.")
+            except Exception:
+                st.caption("Not enough data to test forecast accuracy.")
+            st.download_button("Download forecast CSV", data=forecast.to_csv().encode("utf-8"),
+                               file_name="bizpredict_forecast.csv", mime="text/csv")
             fig = go.Figure()
             fig.add_trace(go.Scatter(x=monthly.index, y=monthly["Revenue"], mode="lines+markers", name="Historical revenue"))
             fig.add_trace(go.Scatter(x=forecast.index, y=forecast["Forecast"], mode="lines+markers", name="Forecast revenue", line=dict(dash="dash")))
