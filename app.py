@@ -4,6 +4,8 @@ import re
 import hmac
 import hashlib
 import sqlite3
+import time
+import requests
 import secrets
 from datetime import datetime
 
@@ -142,7 +144,7 @@ div[data-testid="stTextInput"] input,div[data-testid="stTextArea"] textarea{bord
     color: #344b35 !important;
 }
 /* Avoid forced text shadows or decorative contrast effects. */
-[data-testid="stAppViewContainer"] * { text-shadow: none; }
+[data-testid="stAppViewContainer"] * { text-shadow: none; } [data-testid*="primary"], [data-testid*="primary"] *, button[kind^="primary"] * { color: #ffffff !important; }
 /* Keep every control light with dark text, even if the device is in dark mode. */
 :root, .stApp { color-scheme: light; }
 [data-baseweb="select"] > div,
@@ -187,7 +189,28 @@ div[data-testid="stTextInput"] input,div[data-testid="stTextArea"] textarea{bord
 """, unsafe_allow_html=True)
 
 # ----------------------------- Database / authentication ----------------------
+DATABASE_URL = os.getenv("DATABASE_URL", "")
+DB_ERRORS = (sqlite3.IntegrityError,)
+if DATABASE_URL:
+    import psycopg
+    DB_ERRORS += (psycopg.IntegrityError,)
+
+class PostgresConnection:
+    """Lets the existing SQLite-style queries run on Postgres."""
+    def __enter__(self):
+        self.conn = psycopg.connect(DATABASE_URL)
+        return self
+    def __exit__(self, *error):
+        return self.conn.__exit__(*error)
+    def execute(self, query, params=None):
+        query = query.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "SERIAL PRIMARY KEY")
+        return self.conn.execute(query.replace("?", "%s"), params)
+    def commit(self):
+        self.conn.commit()
+
 def get_connection():
+    if DATABASE_URL:
+        return PostgresConnection()
     return sqlite3.connect(DB_PATH, check_same_thread=False)
 
 def init_db():
@@ -230,7 +253,7 @@ def create_user(name, email, password):
             )
             conn.commit()
         return True, "Account created. You can now log in."
-    except sqlite3.IntegrityError:
+    except DB_ERRORS:
         return False, "An account with this email already exists."
 
 def authenticate(email, password):
@@ -248,6 +271,71 @@ def authenticate(email, password):
         "id": row[0], "name": row[1], "email": row[2],
         "business_type": row[5]
     }
+
+def google_user(email, name):
+    email = email.strip().lower()
+    query = "SELECT id,name,email,business_type FROM users WHERE email=?"
+    with get_connection() as conn:
+        row = conn.execute(query, (email,)).fetchone()
+    if not row:
+        create_user(name, email, secrets.token_urlsafe(32))
+        with get_connection() as conn:
+            row = conn.execute(query, (email,)).fetchone()
+    return dict(zip(("id", "name", "email", "business_type"), row))
+
+def google_ready():
+    try:
+        return "auth" in st.secrets
+    except Exception:
+        return False
+
+def send_reset_code(email):
+    email = email.strip().lower()
+    url, token = os.getenv("MAIL_URL"), os.getenv("MAIL_TOKEN")
+    if not url or not token:
+        return False, "Password reset email is not set up yet."
+    done = (True, "If this email is registered, a code has been sent. Check spam too.")
+    with get_connection() as conn:
+        conn.execute("CREATE TABLE IF NOT EXISTS resets (email TEXT PRIMARY KEY, code_hash TEXT, salt TEXT, sent DOUBLE PRECISION, attempts INTEGER)")
+        known = conn.execute("SELECT 1 FROM users WHERE email=?", (email,)).fetchone()
+        last = conn.execute("SELECT sent FROM resets WHERE email=?", (email,)).fetchone()
+    if not known or (last and time.time() - last[0] < 60):
+        return done
+    code = f"{secrets.randbelow(1000000):06d}"
+    code_hash, salt = hash_password(code)
+    try:
+        reply = requests.post(url, timeout=30, json={
+            "token": token, "to": email, "subject": "Your BizPredict reset code",
+            "text": f"Your code is {code}. It expires in 10 minutes."})
+        reply.raise_for_status()
+        if reply.text.strip() != "ok":
+            return False, "The email could not be sent. Please try again later."
+    except requests.RequestException:
+        return False, "The email could not be sent. Please try again later."
+    with get_connection() as conn:
+        conn.execute("INSERT INTO resets VALUES(?,?,?,?,0) ON CONFLICT(email) DO UPDATE SET code_hash=excluded.code_hash, salt=excluded.salt, sent=excluded.sent, attempts=0", (email, code_hash, salt, time.time()))
+    return done
+
+def reset_password(email, code, new_password):
+    email = email.strip().lower()
+    bad = (False, "Invalid or expired code.")
+    if len(new_password) < 8:
+        return False, "Use at least 8 characters."
+    try:
+        with get_connection() as conn:
+            conn.execute("UPDATE resets SET attempts=attempts+1 WHERE email=?", (email,))
+            row = conn.execute("SELECT code_hash,salt,sent,attempts FROM resets WHERE email=?", (email,)).fetchone()
+        if not row or row[3] > 5 or time.time() - row[2] > 600:
+            return bad
+        if not secrets.compare_digest(hash_password(code.strip(), row[1])[0], row[0]):
+            return bad
+        password_hash, salt = hash_password(new_password)
+        with get_connection() as conn:
+            conn.execute("UPDATE users SET password_hash=?, salt=? WHERE email=?", (password_hash, salt, email))
+            conn.execute("DELETE FROM resets WHERE email=?", (email,))
+    except Exception:
+        return bad
+    return True, "Password changed. You can now log in."
 
 def save_business_type(user_id, business_type):
     with get_connection() as conn:
@@ -371,7 +459,7 @@ VOICE_TEXT = {
         "fallback": "I can help with login, business setup, uploading sales data, dashboard information and revenue forecasts. Please ask one of these questions."
     },
     "తెలుగు": {
-        "welcome": "నమస్కారం! నేను బిజ్జీ. బిజ్ ప్రిడిక్ట్ వెబ్‌సైట్ ఉపయోగించడంలో మీకు సహాయం చేస్తాను. వ్యాపార రకం ఎంచుకోవడం, డేటా అప్‌లోడ్ చేయడం, డ్యాష్‌బోర్డ్ చూడడం లేదా అంచనా రూపొందించడం గురించి అడగండి.",
+        "welcome": "నమస్కారం! నేను బిజ్జీ. బిజ్ ప్రిడిక్ట్ ఏఐ వెబ్‌సైట్ ఉపయోగించడంలో మీకు సహాయం చేస్తాను. వ్యాపార రకం ఎంచుకోవడం, డేటా అప్‌లోడ్ చేయడం, డ్యాష్‌బోర్డ్ చూడడం లేదా అంచనా రూపొందించడం గురించి అడగండి.",
         "upload": "డేటా అప్‌లోడ్ చేయడానికి అప్‌లోడ్ డేటా పేజీని తెరిచి, సి ఎస్ వి లేదా ఎక్సెల్ ఫైల్ ఎంచుకోండి. తేదీ మరియు ఆదాయం కాలమ్‌లను ఎంచుకోండి. కనీసం పన్నెండు నెలల డేటా అవసరం.",
         "forecast": "డేటా అప్‌లోడ్ చేసిన తర్వాత ఫోర్‌కాస్ట్ పేజీకి వెళ్లండి. మూడు, ఆరు లేదా పన్నెండు నెలలు ఎంచుకుని ఫోర్‌కాస్ట్ రూపొందించండి.",
         "dashboard": "డ్యాష్‌బోర్డ్‌లో మొత్తం ఆదాయం, నెలవారీ అమ్మకాల గ్రాఫ్, తాజా రికార్డులు మరియు అంచనా స్థితి కనిపిస్తాయి.",
@@ -507,6 +595,8 @@ for key, value in defaults.items():
 def logout():
     for key in defaults:
         st.session_state[key] = defaults[key]
+    if getattr(st.user, "is_logged_in", False):
+        st.logout()
     st.rerun()
 
 # ----------------------------- Data helpers ----------------------------------
@@ -651,6 +741,12 @@ def make_excel(monthly, forecast):
     return output
 
 # ----------------------------- Navigation ------------------------------------
+if (not st.session_state.user and getattr(st.user, "is_logged_in", False)
+        and st.user.get("email_verified")):
+    st.session_state.user = google_user(st.user.email, st.user.get("name") or st.user.email)
+    st.session_state.business_type = st.session_state.user["business_type"]
+    st.session_state.page = "Dashboard" if st.session_state.business_type else "Business"
+
 def top_nav():
     """Minimal public navigation; full product navigation appears after login."""
     if st.session_state.user:
@@ -718,6 +814,8 @@ if not st.session_state.user:
                         (st.success if ok else st.error)(message)
                         if ok:
                             st.session_state.auth_mode = "Login"
+                if google_ready() and st.button("Sign up with Google", use_container_width=True):
+                    st.login()
             else:
                 with st.form("login_form"):
                     email = st.text_input("Email address", placeholder="name@example.com")
@@ -733,6 +831,18 @@ if not st.session_state.user:
                         st.rerun()
                     else:
                         st.error("Incorrect email or password.")
+                if google_ready() and st.button("Sign in with Google", use_container_width=True):
+                    st.login()
+                with st.expander("Forgot password?"):
+                    reset_email = st.text_input("Registered email", key="reset_email")
+                    if st.button("Send code"):
+                        ok, message = send_reset_code(reset_email)
+                        (st.success if ok else st.error)(message)
+                    reset_code = st.text_input("6-digit code", key="reset_code")
+                    new_password = st.text_input("New password", type="password", key="new_password")
+                    if st.button("Change password"):
+                        ok, message = reset_password(reset_email, reset_code, new_password)
+                        (st.success if ok else st.error)(message)
         st.markdown('<div class="footer">Your password is stored as a salted PBKDF2 hash.</div>', unsafe_allow_html=True)
 
     st.markdown('<div class="footer">© 2026 BizPredict · Small Business Revenue Forecasting</div>', unsafe_allow_html=True)
