@@ -351,7 +351,7 @@ def save_feedback(name, email, rating, message):
     if to and os.getenv("MAIL_URL"):
         try:
             requests.post(os.getenv("MAIL_URL"), timeout=30, json={
-                "token": os.getenv("MAIL_TOKEN"), "to": to,
+                "token": os.getenv("MAIL_TOKEN"), "to": to, "replyTo": email.strip(),
                 "subject": f"BizPredict feedback: {int(rating)}/5",
                 "text": f"Name: {name}\nEmail: {email}\n\n{message}"})
         except requests.RequestException:
