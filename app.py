@@ -347,6 +347,15 @@ def save_feedback(name, email, rating, message):
         conn.execute("INSERT INTO feedback(name,email,rating,message,created_at) VALUES(?,?,?,?,?)",
                      (name.strip(), email.strip().lower(), int(rating), message.strip(), datetime.utcnow().isoformat(timespec="seconds")))
         conn.commit()
+    to = os.getenv("FEEDBACK_EMAIL")
+    if to and os.getenv("MAIL_URL"):
+        try:
+            requests.post(os.getenv("MAIL_URL"), timeout=30, json={
+                "token": os.getenv("MAIL_TOKEN"), "to": to,
+                "subject": f"BizPredict feedback: {int(rating)}/5",
+                "text": f"Name: {name}\nEmail: {email}\n\n{message}"})
+        except requests.RequestException:
+            pass  # the feedback is already saved in the database
 
 def bizzy_answer(question):
     q=question.lower()
